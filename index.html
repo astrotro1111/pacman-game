@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吃豆人 - GitHub Pages 版</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --panel: #0e162b;
+      --wall: #2b6cff;
+      --wall-glow: rgba(43, 108, 255, 0.35);
+      --path: #08101f;
+      --dot: #ffd166;
+      --power: #fffb91;
+      --pac: #ffd400;
+      --ghost-red: #ff4d6d;
+      --ghost-pink: #ff99c8;
+      --ghost-cyan: #72ddf7;
+      --ghost-orange: #ff9f1c;
+      --text: #eef3ff;
+      --muted: #a9b3c9;
+      --success: #8be9a8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, #152247 0%, #080d19 45%, #04060b 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(96vw, 980px);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      box-shadow: 0 16px 50px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .controls, .tips {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .kbd-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    kbd {
+      background: #1a2747;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-bottom-width: 3px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.08);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #08101f;
+      background: linear-gradient(180deg, #ffd84d, #ffc400);
+      box-shadow: 0 10px 24px rgba(255, 196, 0, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: linear-gradient(180deg, #293a67, #1d2a4f);
+      box-shadow: 0 10px 24px rgba(20, 28, 55, 0.35);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+
+    .game-wrap {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #02040a;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02), 0 16px 40px rgba(0,0,0,0.35);
+      width: fit-content;
+    }
+
+    canvas {
+      display: block;
+      background: #050816;
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(4,7,15,0.25), rgba(4,7,15,0.7));
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.show { opacity: 1; }
+
+    .overlay-box {
+      padding: 24px 28px;
+      border-radius: 22px;
+      background: rgba(7, 12, 24, 0.9);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.45);
+      max-width: 420px;
+    }
+
+    .overlay h2 {
+      margin: 0 0 8px;
+      font-size: 34px;
+    }
+
+    .overlay p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .mobile-controls {
+      display: none;
+      grid-template-columns: repeat(3, 64px);
+      grid-template-rows: repeat(2, 64px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .mobile-controls button {
+      padding: 0;
+      border-radius: 16px;
+      font-size: 24px;
+    }
+
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .mobile-controls {
+        display: grid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="card sidebar">
+      <div>
+        <h1>吃豆人</h1>
+        <p class="subtitle">纯静态网页版，单文件即可部署到 GitHub Pages。方向键或 WASD 控制，吃完全部豆子获胜，别被幽灵抓到。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">分数</div>
+          <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">生命</div>
+          <div class="stat-value" id="lives">3</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">关卡</div>
+          <div class="stat-value" id="level">1</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">剩余豆子</div>
+          <div class="stat-value" id="dotsLeft">0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <h3 class="section-title">操作</h3>
+        <div class="kbd-row">
+          <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
+        </div>
+        <div class="kbd-row">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+          <kbd>P</kbd> 暂停
+        </div>
+        <div class="btn-row">
+          <button id="startBtn">开始 / 重新开始</button>
+          <button class="secondary" id="pauseBtn">暂停</button>
+        </div>
+      </div>
+
+      <div class="tips">
+        <h3 class="section-title">规则</h3>
+        <p class="subtitle">
+          小豆子 +10 分，大能量豆 +50 分。吃到能量豆后，幽灵会进入可吞噬状态，这时抓住它们可得高分。每过一关，幽灵会更快一点。
+        </p>
+      </div>
+    </aside>
+
+    <main class="card game-wrap">
+      <div class="topbar">
+        <div>状态：<span class="status" id="statusText">未开始</span></div>
+        <div>GitHub Pages 可直接部署单个 <code>index.html</code></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game" width="588" height="644" aria-label="吃豆人游戏画布"></canvas>
+        <div class="overlay show" id="overlay">
+          <div class="overlay-box">
+            <h2 id="overlayTitle">准备开始</h2>
+            <p id="overlayText">点击“开始”或按方向键立即开始游戏。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-controls">
+        <button class="secondary up" data-dir="up">↑</button>
+        <button class="secondary left" data-dir="left">←</button>
+        <button class="secondary down" data-dir="down">↓</button>
+        <button class="secondary right" data-dir="right">→</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const TILE = 28;
+    const HUD_TOP = 0;
+    const COLS = 21;
+    const ROWS = 23;
+
+    const RAW_MAP = [
+      "#####################",
+      "#.........#.........#",
+      "#.###.###.#.###.###.#",
+      "#o###.###.#.###.###o#",
+      "#...................#",
+      "#.###.#.#######.#.###",
+      "#.....#....#....#...#",
+      "#####.#### # ####.###",
+      "    #.#         #.#  ",
+      "#####.# ##---## #.###",
+      "     .  -1234-  .    ",
+      "#####.# ####### #.###",
+      "    #.#         #.#  ",
+      "#####.# ####### #.###",
+      "#.........#.........#",
+      "#.###.###.#.###.###.#",
+      "#o..#...........#..o#",
+      "###.#.#.#######.#.###",
+      "#.....#....#....#...#",
+      "#.########.#.########",
+      "#...................#",
+      "#.###.###.#.###.###.#",
+      "#.....#.......#.....#",
+      "#####################"
+    ];
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const levelEl = document.getElementById('level');
+    const dotsLeftEl = document.getElementById('dotsLeft');
+    const statusTextEl = document.getElementById('statusText');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayText = document.getElementById('overlayText');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    const DIRS = {
+      left: { x: -1, y: 0 },
+      right: { x: 1, y: 0 },
+      up: { x: 0, y: -1 },
+      down: { x: 0, y: 1 }
+    };
+
+    const GHOST_COLORS = ['#ff4d6d', '#ff99c8', '#72ddf7', '#ff9f1c'];
+    const GHOST_STARTS = [
+      { x: 9, y: 10 },
+      { x: 10, y: 10 },
+      { x: 11, y: 10 },
+      { x: 12, y: 10 }
+    ];
+
+    let map = [];
+    let pellets = 0;
+    let score = 0;
+    let lives = 3;
+    let level = 1;
+    let gameRunning = false;
+    let paused = false;
+    let frightenedTimer = 0;
+    let lastTime = 0;
+    let powerChain = 0;
+
+    const player = {
+      x: 10,
+      y: 16,
+      dir: 'left',
+      nextDir: 'left',
+      mouth: 0,
+      speed: 8.5,
+      moveTimer: 0
+    };
+
+    let ghosts = [];
+
+    function cloneMap() {
+      map = RAW_MAP.map(row => row.split(''));
+      pellets = 0;
+      for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+          if (map[y][x] === '.' || map[y][x] === 'o') pellets++;
+        }
+      }
+      dotsLeftEl.textContent = pellets;
+    }
+
+    function resetPlayer() {
+      player.x = 10;
+      player.y = 16;
+      player.dir = 'left';
+      player.nextDir = 'left';
+      player.moveTimer = 0;
+    }
+
+    function resetGhosts() {
+      ghosts = GHOST_STARTS.map((pos, index) => ({
+        x: pos.x,
+        y: pos.y,
+        dir: ['left', 'right', 'up', 'down'][index % 4],
+        color: GHOST_COLORS[index],
+        speed: 6 + level * 0.45,
+        moveTimer: 0,
+        frightened: false,
+        dead: false,
+        home: { ...pos }
+      }));
+    }
+
+    function resetRound(fullReset = false) {
+      frightenedTimer = 0;
+      powerChain = 0;
+      resetPlayer();
+      resetGhosts();
+      if (fullReset) cloneMap();
+      updateUI();
+    }
+
+    function startGame(full = true) {
+      if (full) {
+        score = 0;
+        lives = 3;
+        level = 1;
+        cloneMap();
+      }
+      resetRound(false);
+      gameRunning = true;
+      paused = false;
+      hideOverlay();
+      setStatus('进行中');
+      if (full) updateUI();
+    }
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      livesEl.textContent = lives;
+      levelEl.textContent = level;
+      dotsLeftEl.textContent = pellets;
+    }
+
+    function setStatus(text) {
+      statusTextEl.textContent = text;
+    }
+
+    function showOverlay(title, text) {
+      overlayTitle.textContent = title;
+      overlayText.textContent = text;
+      overlay.classList.add('show');
+    }
+
+    function hideOverlay() {
+      overlay.classList.remove('show');
+    }
+
+    function tileAt(x, y) {
+      if (y < 0 || y >= map.length || x < 0 || x >= map[0].length) return '#';
+      return map[y][x];
+    }
+
+    function walkable(x, y) {
+      const tile = tileAt(x, y);
+      return tile !== '#';
+    }
+
+    function tryTurn(entity, desiredDir) {
+      const d = DIRS[desiredDir];
+      const nx = entity.x + d.x;
+      const ny = entity.y + d.y;
+      if (walkable(nx, ny)) {
+        entity.dir = desiredDir;
+        return true;
+      }
+      return false;
+    }
+
+    function moveEntity(entity, speed, dt) {
+      entity.moveTimer += dt * speed;
+      while (entity.moveTimer >= 1) {
+        entity.moveTimer -= 1;
+        const d = DIRS[entity.dir];
+        const nx = entity.x + d.x;
+        const ny = entity.y + d.y;
+
+        if (walkable(nx, ny)) {
+          entity.x = nx;
+          entity.y = ny;
+        } else {
+          entity.moveTimer = 0;
+          break;
+        }
+
+        wrapTunnel(entity);
+      }
+    }
+
+    function wrapTunnel(entity) {
+      if (entity.x < 0) entity.x = COLS - 1;
+      if (entity.x >= COLS) entity.x = 0;
+      if (entity.y < 0) entity.y = ROWS - 1;
+      if (entity.y >= ROWS) entity.y = 0;
+    }
+
+    function updatePlayer(dt) {
+      tryTurn(player, player.nextDir);
+      moveEntity(player, player.speed, dt);
+      player.mouth += dt * 12;
+
+      const tile = tileAt(player.x, player.y);
+      if (tile === '.' || tile === 'o') {
+        if (tile === '.') score += 10;
+        if (tile === 'o') {
+          score += 50;
+          frightenedTimer = 7;
+          powerChain = 0;
+          ghosts.forEach(g => {
+            if (!g.dead) g.frightened = true;
+          });
+        }
+        map[player.y][player.x] = ' ';
+        pellets--;
+        updateUI();
+
+        if (pellets <= 0) {
+          level++;
+          cloneMap();
+          resetRound(false);
+          setStatus('过关');
+          showOverlay('过关！', `进入第 ${level} 关，点击开始继续。`);
+          gameRunning = false;
+        }
+      }
+    }
+
+    function getGhostChoices(ghost) {
+      const dirs = ['left', 'right', 'up', 'down'];
+      return dirs.filter(dir => {
+        const d = DIRS[dir];
+        const nx = ghost.x + d.x;
+        const ny = ghost.y + d.y;
+        return walkable(nx, ny);
+      });
+    }
+
+    function distance(ax, ay, bx, by) {
+      return Math.abs(ax - bx) + Math.abs(ay - by);
+    }
+
+    function chooseGhostDir(ghost) {
+      const choices = getGhostChoices(ghost);
+      if (!choices.length) return ghost.dir;
+
+      const opposite = { left: 'right', right: 'left', up: 'down', down: 'up' };
+      let filtered = choices.filter(d => d !== opposite[ghost.dir]);
+      if (!filtered.length) filtered = choices;
+
+      if (ghost.dead) {
+        filtered.sort((a, b) => {
+          const da = DIRS[a], db = DIRS[b];
+          return distance(ghost.x + da.x, ghost.y + da.y, ghost.home.x, ghost.home.y)
+            - distance(ghost.x + db.x, ghost.y + db.y, ghost.home.x, ghost.home.y);
+        });
+        return filtered[0];
+      }
+
+      if (ghost.frightened) {
+        return filtered[Math.floor(Math.random() * filtered.length)];
+      }
+
+      filtered.sort((a, b) => {
+        const da = DIRS[a], db = DIRS[b];
+        return distance(ghost.x + da.x, ghost.y + da.y, player.x, player.y)
+          - distance(ghost.x + db.x, ghost.y + db.y, player.x, player.y);
+      });
+      return filtered[0];
+    }
+
+    function updateGhosts(dt) {
+      for (const ghost of ghosts) {
+        if (ghost.x === ghost.home.x && ghost.y === ghost.home.y && ghost.dead) {
+          ghost.dead = false;
+          ghost.frightened = false;
+        }
+
+        ghost.dir = chooseGhostDir(ghost);
+        const speed = ghost.dead ? 12 : (ghost.frightened ? 5.2 : ghost.speed);
+        moveEntity(ghost, speed, dt);
+      }
+    }
+
+    function checkCollisions() {
+      for (const ghost of ghosts) {
+        if (ghost.x === player.x && ghost.y === player.y) {
+          if (ghost.frightened && !ghost.dead) {
+            ghost.dead = true;
+            ghost.frightened = false;
+            powerChain += 1;
+            score += 200 * powerChain;
+            updateUI();
+          } else if (!ghost.dead) {
+            lives -= 1;
+            updateUI();
+            if (lives <= 0) {
+              gameRunning = false;
+              setStatus('失败');
+              showOverlay('游戏结束', '豆子还没吃完就被抓住了。点击开始重新挑战。');
+            } else {
+              gameRunning = false;
+              setStatus('被抓住');
+              resetRound(false);
+              showOverlay('小心幽灵！', `还剩 ${lives} 条命，点击开始继续。`);
+            }
+            return;
+          }
+        }
+      }
+    }
+
+    function update(dt) {
+      if (!gameRunning || paused) return;
+
+      if (frightenedTimer > 0) {
+        frightenedTimer -= dt;
+        if (frightenedTimer <= 0) {
+          frightenedTimer = 0;
+          ghosts.forEach(g => {
+            if (!g.dead) g.frightened = false;
+          });
+        }
+      }
+
+      updatePlayer(dt);
+      updateGhosts(dt);
+      checkCollisions();
+    }
+
+    function drawMap() {
+      for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+          const px = x * TILE;
+          const py = y * TILE + HUD_TOP;
+          const tile = map[y][x];
+
+          ctx.fillStyle = '#08101f';
+          ctx.fillRect(px, py, TILE, TILE);
+
+          if (tile === '#') {
+            ctx.fillStyle = '#2b6cff';
+            ctx.shadowColor = 'rgba(43,108,255,0.35)';
+            ctx.shadowBlur = 10;
+            ctx.fillRect(px + 3, py + 3, TILE - 6, TILE - 6);
+            ctx.shadowBlur = 0;
+          } else if (tile === '.') {
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(px + TILE / 2, py + TILE / 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (tile === 'o') {
+            ctx.fillStyle = '#fffb91';
+            ctx.beginPath();
+            ctx.arc(px + TILE / 2, py + TILE / 2, 7, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (tile === '-') {
+            ctx.fillStyle = '#163067';
+            ctx.fillRect(px, py + TILE / 2 - 2, TILE, 4);
+          }
+        }
+      }
+    }
+
+    function drawPacman() {
+      const cx = player.x * TILE + TILE / 2;
+      const cy = player.y * TILE + TILE / 2;
+      const angle = 0.25 + Math.abs(Math.sin(player.mouth)) * 0.22;
+      let rotation = 0;
+      if (player.dir === 'right') rotation = 0;
+      if (player.dir === 'left') rotation = Math.PI;
+      if (player.dir === 'up') rotation = -Math.PI / 2;
+      if (player.dir === 'down') rotation = Math.PI / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+      ctx.fillStyle = '#ffd400';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, TILE / 2 - 3, angle, Math.PI * 2 - angle);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGhost(ghost) {
+      const px = ghost.x * TILE;
+      const py = ghost.y * TILE;
+      const bodyColor = ghost.dead ? '#d9e2ff' : (ghost.frightened ? '#345dff' : ghost.color);
+      const blink = frightenedTimer < 2 && Math.floor(frightenedTimer * 8) % 2 === 0;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.fillStyle = ghost.frightened && blink && !ghost.dead ? '#f8f8ff' : bodyColor;
+      ctx.beginPath();
+      ctx.arc(TILE / 2, TILE / 2 - 2, TILE / 2 - 4, Math.PI, 0);
+      ctx.lineTo(TILE - 4, TILE - 5);
+      ctx.lineTo(TILE - 10, TILE - 10);
+      ctx.lineTo(TILE - 15, TILE - 5);
+      ctx.lineTo(TILE - 20, TILE - 10);
+      ctx.lineTo(TILE - 25, TILE - 5);
+      ctx.lineTo(4, TILE - 5);
+      ctx.closePath();
+      ctx.fill();
+
+      const eyeY = TILE / 2 - 2;
+      if (ghost.dead) {
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(TILE / 2 - 6, eyeY, 3, 0, Math.PI * 2);
+        ctx.arc(TILE / 2 + 6, eyeY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.ellipse(TILE / 2 - 6, eyeY, 4, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(TILE / 2 + 6, eyeY, 4, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0a1020';
+        ctx.beginPath();
+        ctx.arc(TILE / 2 - 5, eyeY + 1, 2, 0, Math.PI * 2);
+        ctx.arc(TILE / 2 + 7, eyeY + 1, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawMap();
+      drawPacman();
+      ghosts.forEach(drawGhost);
+    }
+
+    function loop(ts) {
+      const dt = Math.min((ts - lastTime) / 1000, 0.05);
+      lastTime = ts;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function queueDir(dir) {
+      player.nextDir = dir;
+      if (!gameRunning && !paused) {
+        startGame(false);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      if (['arrowleft', 'a'].includes(key)) queueDir('left');
+      if (['arrowright', 'd'].includes(key)) queueDir('right');
+      if (['arrowup', 'w'].includes(key)) queueDir('up');
+      if (['arrowdown', 's'].includes(key)) queueDir('down');
+      if (key === 'p') togglePause();
+    });
+
+    document.querySelectorAll('.mobile-controls button').forEach(btn => {
+      btn.addEventListener('click', () => queueDir(btn.dataset.dir));
+    });
+
+    function togglePause() {
+      if (!gameRunning && !paused) return;
+      paused = !paused;
+      if (paused) {
+        setStatus('暂停中');
+        showOverlay('已暂停', '按 P 或点击暂停按钮继续游戏。');
+      } else {
+        setStatus('进行中');
+        hideOverlay();
+      }
+    }
+
+    startBtn.addEventListener('click', () => {
+      cloneMap();
+      score = 0;
+      lives = 3;
+      level = 1;
+      updateUI();
+      resetRound(false);
+      startGame(false);
+    });
+
+    pauseBtn.addEventListener('click', togglePause);
+
+    cloneMap();
+    resetRound(false);
+    updateUI();
+    requestAnimationFrame((t) => {
+      lastTime = t;
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
